@@ -16,6 +16,10 @@ No backend, no database, no authentication, no external APIs — pure frontend.
 
 Turkey · Thailand · UAE · Italy · Japan
 
+## Languages
+
+Русский (default) · Қазақша · English — switch via the selector in the navbar. Preference is remembered in the browser.
+
 ## Run locally
 
 ```bash

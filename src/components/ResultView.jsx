@@ -1,18 +1,22 @@
+import { useLanguage } from "../context/LanguageContext";
 import BudgetCard from "./BudgetCard";
 import Itinerary from "./Itinerary";
 
 export default function ResultView({ destination, params }) {
-  const { days, travelers, type } = params;
+  const { t } = useLanguage();
+  const r = t.result;
+  const { days, travelers, typeLabel } = params;
+  const travelersLabel = travelers === 1 ? r.traveler : r.travelersMany;
 
   return (
     <section id="result" className="max-w-6xl mx-auto px-6 py-20">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">Your plan</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand">{r.yourPlan}</p>
         <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-ink">
           {destination.city}, {destination.country}
         </h2>
         <p className="mt-2 text-slate-500">
-          {days} days · {travelers} {travelers === 1 ? "traveler" : "travelers"} · {type} trip
+          {days} {r.day} · {travelers} {travelersLabel} · {typeLabel} {r.trip}
         </p>
       </div>
 
@@ -30,7 +34,7 @@ export default function ResultView({ destination, params }) {
 
           <div className="mt-6 rounded-xl bg-bg border border-slate-100 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Recommended hotel
+              {r.recommendedHotel}
             </p>
             <div className="mt-2 flex items-center justify-between">
               <div>
@@ -40,7 +44,7 @@ export default function ResultView({ destination, params }) {
               <div className="text-right">
                 <p className="font-mono font-bold text-brand">
                   ${destination.hotel.pricePerNight}
-                  <span className="text-xs text-slate-400 font-sans">/night</span>
+                  <span className="text-xs text-slate-400 font-sans">{r.perNight}</span>
                 </p>
                 <p className="text-xs text-slate-400">★ {destination.hotel.rating}</p>
               </div>
@@ -50,7 +54,7 @@ export default function ResultView({ destination, params }) {
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Attractions
+                {r.attractions}
               </p>
               <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
                 {destination.attractions.map((a) => (
@@ -63,7 +67,7 @@ export default function ResultView({ destination, params }) {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Local food to try
+                {r.food}
               </p>
               <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
                 {destination.food.map((f) => (

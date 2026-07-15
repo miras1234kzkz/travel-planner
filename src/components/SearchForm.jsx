@@ -1,22 +1,30 @@
-import { useState } from "react";
-import { destinations, vacationTypes } from "../data/destinations";
-
-const budgets = [
-  { id: "low", label: "Budget", hint: "< $60/day" },
-  { id: "mid", label: "Mid-range", hint: "$60–$100/day" },
-  { id: "high", label: "Premium", hint: "$100+/day" },
-];
+import { useState, useEffect } from "react";
+import { useLanguage } from "../context/LanguageContext";
+import { getDestinations, getVacationTypeOptions, getBudgetOptions } from "../i18n";
 
 export default function SearchForm({ onSearch }) {
+  const { lang, t } = useLanguage();
+  const destinations = getDestinations(lang);
+  const budgetOptions = getBudgetOptions(lang);
+  const typeOptions = getVacationTypeOptions(lang);
+
   const [country, setCountry] = useState(destinations[0].id);
   const [budget, setBudget] = useState("mid");
   const [days, setDays] = useState(5);
   const [travelers, setTravelers] = useState(2);
-  const [type, setType] = useState(vacationTypes[0]);
+  const [type, setType] = useState(typeOptions[0].key);
+
+  // Keep the selected type valid if the language (and thus label set) changes.
+  useEffect(() => {
+    if (!typeOptions.some((o) => o.key === type)) {
+      setType(typeOptions[0].key);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   function handleSubmit(e) {
     e.preventDefault();
-    onSearch({ country, budget, days, travelers, type });
+    onSearch({ country, budget, days, travelers, typeKey: type });
   }
 
   return (
@@ -27,7 +35,7 @@ export default function SearchForm({ onSearch }) {
       >
         <label className="flex flex-col gap-2 md:col-span-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Destination
+            {t.form.destination}
           </span>
           <select
             value={country}
@@ -44,15 +52,15 @@ export default function SearchForm({ onSearch }) {
 
         <label className="flex flex-col gap-2 md:col-span-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Budget
+            {t.form.budget}
           </span>
           <select
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
             className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {budgets.map((b) => (
-              <option key={b.id} value={b.id}>
+            {budgetOptions.map((b) => (
+              <option key={b.key} value={b.key}>
                 {b.label} ({b.hint})
               </option>
             ))}
@@ -61,7 +69,7 @@ export default function SearchForm({ onSearch }) {
 
         <label className="flex flex-col gap-2 md:col-span-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Days
+            {t.form.days}
           </span>
           <input
             type="number"
@@ -75,7 +83,7 @@ export default function SearchForm({ onSearch }) {
 
         <label className="flex flex-col gap-2 md:col-span-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Travelers
+            {t.form.travelers}
           </span>
           <input
             type="number"
@@ -89,16 +97,16 @@ export default function SearchForm({ onSearch }) {
 
         <label className="flex flex-col gap-2 md:col-span-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Vacation type
+            {t.form.vacationType}
           </span>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
             className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {vacationTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {typeOptions.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
               </option>
             ))}
           </select>
@@ -108,7 +116,7 @@ export default function SearchForm({ onSearch }) {
           type="submit"
           className="md:col-span-5 mt-2 rounded-xl bg-brand text-white font-semibold py-3 hover:bg-brand-dark transition-colors"
         >
-          Build my itinerary
+          {t.form.submit}
         </button>
       </form>
     </section>

@@ -1,16 +1,20 @@
-import { destinations } from "../data/destinations";
+import { useLanguage } from "../context/LanguageContext";
+import { getDestinations } from "../i18n";
 import DestinationCard from "./DestinationCard";
 
 export default function PopularDestinations({ onSelect }) {
+  const { lang, t } = useLanguage();
+  const destinations = getDestinations(lang);
+
   return (
     <section id="popular" className="max-w-6xl mx-auto px-6 py-24">
       <div className="flex items-end justify-between mb-10">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-            Popular destinations
+            {t.popular.eyebrow}
           </p>
           <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-ink">
-            Five plans, ready to go
+            {t.popular.title}
           </h2>
         </div>
       </div>

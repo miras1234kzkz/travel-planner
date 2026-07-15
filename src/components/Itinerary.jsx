@@ -1,9 +1,12 @@
+import { useLanguage } from "../context/LanguageContext";
+
 export default function Itinerary({ destination, days }) {
+  const { t } = useLanguage();
   const plan = destination.itinerary.slice(0, days);
 
   return (
     <div>
-      <h3 className="font-bold text-lg text-ink">Day-by-day itinerary</h3>
+      <h3 className="font-bold text-lg text-ink">{t.result.itineraryTitle}</h3>
       <ol className="mt-4 relative border-l-2 border-slate-100 pl-6 space-y-8">
         {plan.map((item) => (
           <li key={item.day} className="relative">

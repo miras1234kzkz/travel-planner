@@ -6,39 +6,50 @@ import PopularDestinations from "./components/PopularDestinations";
 import WhyChooseUs from "./components/WhyChooseUs";
 import ResultView from "./components/ResultView";
 import Footer from "./components/Footer";
-import { getDestinationById } from "./data/destinations";
+import { useLanguage } from "./context/LanguageContext";
+import { getDestinationById } from "./i18n";
 
 export default function App() {
+  const { lang, vacationTypes } = useLanguage();
   const [result, setResult] = useState(null);
   const resultRef = useRef(null);
-  const formRef = useRef(null);
 
-  function handleSearch(params) {
-    const destination = getDestinationById(params.country);
-    setResult({ destination, params });
+  function handleSearch({ country, days, travelers, typeKey }) {
+    const destination = getDestinationById(lang, country);
+    setResult({ destination, params: { days, travelers, typeKey, typeLabel: vacationTypes[typeKey] } });
   }
 
   function handleSelectFromCard(id) {
-    const destination = getDestinationById(id);
+    const destination = getDestinationById(lang, id);
+    const typeKey = destination.typeKeys[0];
     setResult({
       destination,
-      params: { country: id, budget: destination.budgetTier, days: 5, travelers: 2, type: destination.types[0] },
+      params: { days: 5, travelers: 2, typeKey, typeLabel: vacationTypes[typeKey] },
     });
   }
+
+  // Keep the currently shown result in sync with the active language.
+  useEffect(() => {
+    setResult((prev) => {
+      if (!prev) return prev;
+      const destination = getDestinationById(lang, prev.destination.id);
+      return { destination, params: { ...prev.params, typeLabel: vacationTypes[prev.params.typeKey] } };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   useEffect(() => {
     if (result && resultRef.current) {
       resultRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [result]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result?.destination.id]);
 
   return (
     <div className="min-h-screen bg-bg">
       <Navbar />
       <Hero />
-      <div ref={formRef}>
-        <SearchForm onSearch={handleSearch} />
-      </div>
+      <SearchForm onSearch={handleSearch} />
 
       {result && (
         <div ref={resultRef}>
